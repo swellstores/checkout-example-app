@@ -1,0 +1,47 @@
+{
+  "fields": {
+    "gift_message": {
+      "type": "string",
+      "maxlength": 200,
+      "public": true
+    },
+    "delivery_date": {
+      "type": "string",
+      "description": "YYYY-MM-DD",
+      "public": true
+    },
+    "delivery_slot": {
+      "type": "string",
+      "enum": [
+        "morning",
+        "afternoon",
+        "evening"
+      ],
+      "public": true
+    },
+    "reward_applied": {
+      "type": "bool",
+      "public": true
+    },
+    "items": {
+      "type": "array",
+      "value_type": "object",
+      "fields": {
+        "gift": {
+          "type": "bool",
+          "public": true
+        }
+      }
+    }
+  },
+  "public_permissions": {
+    "input": {
+      "fields": [
+        "gift_message",
+        "delivery_date",
+        "delivery_slot",
+        "items.gift"
+      ]
+    }
+  }
+}

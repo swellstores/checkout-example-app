@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.swell.store/setting.json",
+  "description": "The greeting card the checkout offers and the returning customer reward",
+  "fields": [
+    {
+      "id": "greeting_card_tag",
+      "label": "Greeting card product tag",
+      "type": "short_text",
+      "default": "greeting-card",
+      "hint": "The checkout offers the first active product with this tag"
+    },
+    {
+      "id": "reward_coupon",
+      "label": "Reward coupon code",
+      "type": "short_text",
+      "hint": "The coupon the checkout applies for a returning customer"
+    }
+  ],
+  "label": "Gifts and rewards"
+}

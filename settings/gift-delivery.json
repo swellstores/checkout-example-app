@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.swell.store/setting.json",
+  "description": "Prices of the delivery options the app adds to the checkout",
+  "fields": [
+    {
+      "id": "free_delivery_threshold",
+      "label": "Free delivery from",
+      "type": "currency",
+      "default": 50,
+      "public": true,
+      "hint": "Scheduled delivery is free once the cart's subtotal reaches this amount"
+    },
+    {
+      "id": "scheduled_price",
+      "label": "Scheduled delivery price",
+      "type": "currency",
+      "default": 8,
+      "public": true
+    },
+    {
+      "id": "evening_surcharge",
+      "label": "Evening surcharge",
+      "type": "currency",
+      "default": 5,
+      "public": true,
+      "hint": "Added to scheduled delivery for the evening slot"
+    },
+    {
+      "id": "express_price",
+      "label": "Express courier price",
+      "type": "currency",
+      "default": 15
+    }
+  ],
+  "label": "Gift delivery"
+}
