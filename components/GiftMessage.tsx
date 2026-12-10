@@ -42,8 +42,8 @@ export default function GiftMessage(props: CheckoutComponentProps<Fields, Settin
       rows={3}
       value={message}
       hint={`${message.length} of ${max} characters`}
+      // The checkout shows the step's message by its button; the field only turns red
       invalid={Boolean(tooLong)}
-      error={tooLong ?? undefined}
       readonly={readonly}
       // The checkout saves once typing pauses; only this field, the others keep their saved values
       oninput={(event) => setValue({ gift_message: event.target.value })}
