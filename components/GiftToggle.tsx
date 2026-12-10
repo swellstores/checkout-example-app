@@ -50,8 +50,9 @@ export default function GiftToggle({ context, value, setValue, readonly, fetch, 
       );
   }, [fetch, asks, tags, product]);
 
-  // Inside an item, value and setValue are that item's own fields
-  const gift = Boolean(value.gift);
+  // Inside an item, value and setValue are that item's own fields; the editor's demo order carries none, so its items
+  // show the mark as a sample
+  const gift = Boolean(value.gift) || Boolean(context.order && context.preview);
   if (context.order) {
     return gift ? (
       <swell-badge variant="secondary" size="small">
