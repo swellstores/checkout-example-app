@@ -6,7 +6,8 @@ export const config: SwellConfig = {
 
 type Service = { id: string; name: string; price: number };
 
-const OURS = ['scheduled', 'express'];
+// Prefixed with the app's name, so they never meet a store's own service ids such as `express`
+const OURS = ['gift_scheduled', 'gift_express'];
 
 export default async function (req: SwellRequest) {
   // req.data holds only the changed fields; the rest of the cart is in $record
@@ -27,8 +28,8 @@ export default async function (req: SwellRequest) {
     shipment_rating: {
       services: [
         ...services,
-        { id: 'scheduled', name: 'Scheduled delivery', price: scheduled },
-        { id: 'express', name: 'Express courier', price: prices.express_price ?? 15 },
+        { id: 'gift_scheduled', name: 'Scheduled delivery', price: scheduled },
+        { id: 'gift_express', name: 'Express courier', price: prices.express_price ?? 15 },
       ],
     },
   };
