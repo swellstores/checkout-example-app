@@ -1,4 +1,5 @@
 import type { CheckoutComponentProps } from '@swell/apps-sdk/components';
+import { GiftIcon, Row, Tile } from './lib/ui';
 
 export const config = {
   description: 'The gift delivery the shopper chose, on the order page',
@@ -30,19 +31,40 @@ export default function DeliverySummary({ context, value, locale, config }: Chec
   const date = new Date(year, month - 1, day);
   if (Number.isNaN(date.getTime())) return null;
 
+  const when = date.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' });
   return (
-    <div style={{ display: 'grid', gap: 4 }}>
-      <swell-text type="strong">{title || 'Your gift delivery'}</swell-text>
-      <swell-text>
-        Arriving {date.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}
-        {fields.delivery_slot && `, in the ${fields.delivery_slot}`}
-      </swell-text>
-      {show_message && fields.gift_message && <swell-text>Card: {fields.gift_message}</swell-text>}
-      {note && (
-        <swell-text type="caption" variant="secondary">
-          {note}
-        </swell-text>
-      )}
-    </div>
+    // Large, as the order details card under it
+    <swell-card size="large">
+      <Row
+        tile={
+          <Tile size="small">
+            <GiftIcon />
+          </Tile>
+        }
+        title={title || 'Your gift delivery'}
+        // The day in body text: it is what the shopper looks for
+        description={<swell-text>{fields.delivery_slot ? `${when}, in the ${fields.delivery_slot}` : when}</swell-text>}
+        top
+      >
+        {show_message && fields.gift_message && (
+          <blockquote
+            style={{
+              margin: '8px 0 0',
+              padding: '2px 0 2px 12px',
+              borderInlineStart: '2px solid var(--swell-color-border)',
+              whiteSpace: 'pre-line',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            <swell-text variant="secondary">{fields.gift_message}</swell-text>
+          </blockquote>
+        )}
+        {note && (
+          <swell-text type="caption" variant="secondary" style={{ marginTop: 8 }}>
+            {note}
+          </swell-text>
+        )}
+      </Row>
+    </swell-card>
   );
 }
