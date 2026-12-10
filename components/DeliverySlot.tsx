@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import type { CheckoutComponentProps } from '@swell/apps-sdk/components';
+import { money } from './lib/ui';
 
 export const config = {
   description: 'Delivery date and time of scheduled delivery',
@@ -62,14 +63,14 @@ export default function DeliverySlot(props: CheckoutComponentProps<Fields, Setti
   // settings/gift-delivery.json: public settings reach the component by group, without the ones set to 0
   const prices = (settings['gift-delivery'] ?? {}) as { evening_surcharge?: number; free_delivery_threshold?: number };
   const free = (context.cart.sub_total ?? 0) >= (prices.free_delivery_threshold ?? Infinity);
-  const surcharge =
-    !free && prices.evening_surcharge
-      ? ` +${new Intl.NumberFormat(locale, { style: 'currency', currency: context.cart.currency }).format(prices.evening_surcharge)}`
-      : '';
+  // Under the times, as a label as long as "Evening +$5.00" doesn't fit three segments on a phone
+  const surcharge = !free && prices.evening_surcharge && `Evening adds ${money(prices.evening_surcharge, context.cart.currency, locale)}.`;
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
+      {/* Small, as fields inside a delivery option, and so "Afternoon" fits its segment on a phone */}
       <swell-select
+        size="small"
         label="Delivery date"
         placeholder="Choose a date"
         value={value.delivery_date ?? ''}
@@ -79,21 +80,22 @@ export default function DeliverySlot(props: CheckoutComponentProps<Fields, Setti
       >
         {days.map((day) => (
           <swell-select-option key={dateKey(day)} value={dateKey(day)}>
-            {day.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })}
+            {day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}
           </swell-select-option>
         ))}
       </swell-select>
       <swell-radio
+        size="small"
         appearance="segmented"
-        label="Delivery time"
-        hint={hint}
+        aria-label="Delivery time"
+        hint={[surcharge, hint].filter(Boolean).join(' ') || undefined}
         value={value.delivery_slot ?? ''}
         disabled={readonly}
         onchange={(event) => setValue({ ...value, delivery_slot: event.target.value })}
       >
         {SLOTS.map(({ id, label }) => (
           <swell-radio-option key={id} value={id}>
-            {id === 'evening' ? label + surcharge : label}
+            {label}
           </swell-radio-option>
         ))}
       </swell-radio>
