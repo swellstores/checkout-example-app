@@ -12,8 +12,12 @@ const OURS = ['gift_scheduled', 'gift_express'];
 export default async function (req: SwellRequest) {
   // req.data holds only the changed fields; the rest of the cart is in $record
   const cart = { ...req.data.$record, ...req.data };
-  // The app's own cart field, set by components/DeliverySlot.tsx; a change of it rates the cart again
-  const slot = cart.$app?.checkout_app_example?.delivery_slot;
+  // The app's own cart field, set by components/DeliverySlot.tsx; a change of it rates the cart again. Merged field by
+  // field: a write of another app field, such as the gift message, brings a $app that holds only that field
+  const slot = {
+    ...req.data.$record?.$app?.checkout_app_example,
+    ...req.data.$app?.checkout_app_example,
+  }.delivery_slot;
   // settings/gift-delivery.json; the defaults stand in for values the merchant has not saved
   const prices = (await req.swell.settings())['gift-delivery'] ?? {};
 
