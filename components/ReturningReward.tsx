@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { CheckoutComponentProps } from '@swell/apps-sdk/components';
+import { Action, Frame, inSummary, PercentIcon, Row, RowSkeleton, Tile } from './lib/ui';
 
 export const config = {
   description: '10% off for a signed-in shopper with an earlier order',
@@ -7,6 +8,13 @@ export const config = {
   ui: true,
   settings: [
     { id: 'title', type: 'text', label: 'Title', placeholder: 'Returning customer reward' },
+    {
+      id: 'description',
+      type: 'text',
+      label: 'Description',
+      description: 'What the reward coupon gives',
+      placeholder: '10% off this order',
+    },
     { id: 'guest_message', type: 'text', label: 'Message for guests', placeholder: 'Sign in to get your reward' },
     { id: 'hide_for_guests', type: 'boolean', label: 'Hide for guests' },
   ],
@@ -14,7 +22,7 @@ export const config = {
 
 // The cart field `reward_applied` of models/carts.json, which only functions/reward.ts writes
 type Fields = { reward_applied?: boolean };
-type Settings = { title?: string; guest_message?: string; hide_for_guests?: boolean };
+type Settings = { title?: string; description?: string; guest_message?: string; hide_for_guests?: boolean };
 // What functions/reward.ts answers; null for a guest
 type Reward = { eligible: boolean; applied: boolean } | null;
 
@@ -29,24 +37,26 @@ async function answer(res: Response) {
 
 export default function ReturningReward(props: CheckoutComponentProps<Fields, Settings>) {
   const { context, value, fetch, readonly } = props;
-  const { title, guest_message, hide_for_guests } = props.config.settings;
-  const [reward, setReward] = useState<Reward | undefined>(undefined);
+  const { title, description, guest_message, hide_for_guests } = props.config.settings;
+  // context.cart.account is the signed-in shopper's and a guest has none, so a guest needs no call
+  const account = context.cart.account ? JSON.stringify(context.cart.account) : '';
+  // undefined while the function answers; the editor's preview has no component token, so a sample shopper with an
+  // earlier order
+  const [reward, setReward] = useState<Reward | undefined>(() =>
+    context.preview ? { eligible: true, applied: false } : account ? undefined : null,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // A guest who typed an account's email has an account in the context too; only the token tells a signed-in shopper,
-  // so the function answers, and is asked again when the account changes
-  const account = JSON.stringify(context.cart.account ?? null);
 
   useEffect(() => {
-    // The editor's preview has no component token: a sample shopper with an earlier order
-    if (context.preview) {
-      setReward({ eligible: true, applied: false });
-      return;
-    }
+    if (context.preview) return;
+    if (!account) return setReward(null);
+    setReward(undefined);
     fetch(REWARD)
+      // 401: the token names no signed-in shopper
       .then((res) => (res.status === 401 ? null : answer(res)))
       // A failure leaves the place empty
-      .then(setReward, () => setReward(undefined));
+      .then(setReward, () => setReward({ eligible: false, applied: false }));
   }, [fetch, context.preview, account]);
 
   const apply = () => {
@@ -61,35 +71,52 @@ export default function ReturningReward(props: CheckoutComponentProps<Fields, Se
       .finally(() => setBusy(false));
   };
 
-  if (reward === undefined) return null;
-  if (reward === null) {
-    return hide_for_guests ? null : <swell-text>{guest_message || 'Sign in to get your reward'}</swell-text>;
+  const summary = inSummary(context.target);
+  const size = summary ? 'large' : 'small';
+  if (reward === undefined) {
+    return (
+      <Frame summary={summary}>
+        <RowSkeleton size={size} />
+      </Frame>
+    );
   }
+  if (reward === null && hide_for_guests) return null;
   // The cart's own mark, so the state follows the cart
-  if (value.reward_applied || reward.applied) {
-    return <swell-status type="success">Returning customer reward applied</swell-status>;
-  }
-  if (!reward.eligible) return null;
+  const applied = Boolean(value.reward_applied || reward?.applied);
+  if (reward && !reward.eligible && !applied) return null;
 
+  const name = title || 'Returning customer reward';
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <swell-text type="strong" style={{ flex: 1 }}>
-          {title || 'Returning customer reward'}
-        </swell-text>
-        <swell-button
-          type="button"
-          size="small"
-          variant="secondary"
-          loading={busy}
-          disabled={readonly || busy}
-          // shortcut: @swell/swell-ui 0.1.3 types no click handler on <swell-button> in Preact; spread it until the types carry one
-          {...{ onclick: apply }}
-        >
-          Apply 10% off
-        </swell-button>
-      </div>
-      {error && <swell-status type="danger">{error}</swell-status>}
-    </div>
+    <Frame summary={summary}>
+      <Row
+        tile={
+          <Tile size={size}>
+            <PercentIcon />
+          </Tile>
+        }
+        title={name}
+        description={
+          applied ? (
+            <swell-status type="success" appearance="plain" size="small">
+              Applied to this order
+            </swell-status>
+          ) : reward ? (
+            description || '10% off this order'
+          ) : (
+            guest_message || 'Sign in to get your reward'
+          )
+        }
+        action={
+          reward &&
+          !applied && <Action label="Apply" busy={busy} disabled={readonly} aria-label={`Apply ${name}`} onClick={apply} />
+        }
+      >
+        {error && (
+          <swell-status type="danger" appearance="plain" size="small">
+            {error}
+          </swell-status>
+        )}
+      </Row>
+    </Frame>
   );
 }
