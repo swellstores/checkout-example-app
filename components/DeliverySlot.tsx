@@ -74,7 +74,8 @@ export default function DeliverySlot(props: CheckoutComponentProps<Fields, Setti
         placeholder="Choose a date"
         value={value.delivery_date ?? ''}
         disabled={readonly}
-        onchange={(event) => setValue({ ...value, delivery_date: event.target.value })}
+        // Only its own fields: the cart's others, such as the functions' reward_applied, keep their saved values
+        onchange={(event) => setValue({ delivery_date: event.target.value })}
       >
         {days.map((day) => (
           <swell-select-option key={dateKey(day)} value={dateKey(day)}>
@@ -88,7 +89,7 @@ export default function DeliverySlot(props: CheckoutComponentProps<Fields, Setti
         hint={hint}
         value={value.delivery_slot ?? ''}
         disabled={readonly}
-        onchange={(event) => setValue({ ...value, delivery_slot: event.target.value })}
+        onchange={(event) => setValue({ delivery_slot: event.target.value })}
       >
         {SLOTS.map(({ id, label }) => (
           <swell-radio-option key={id} value={id}>
