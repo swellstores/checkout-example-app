@@ -8,7 +8,7 @@ type Cart = {
   id: string;
   account_id?: string;
   account_logged_in?: boolean;
-  $app?: { checkout_app_example?: { reward_applied?: boolean } };
+  $app?: { checkout_example?: { reward_applied?: boolean } };
 };
 
 // The cart of a signed-in shopper's checkout. The token names the account for its 10 minutes; the cart says whether
@@ -33,14 +33,14 @@ export async function get(req: SwellRequest) {
   const cart = await shopperCart(req);
   return {
     eligible: await returning(req, cart.account_id),
-    applied: Boolean(cart.$app?.checkout_app_example?.reward_applied),
+    applied: Boolean(cart.$app?.checkout_example?.reward_applied),
   };
 }
 
 export async function post(req: SwellRequest) {
   const cart = await shopperCart(req);
   // Applied once: a second call writes nothing
-  if (cart.$app?.checkout_app_example?.reward_applied) return { eligible: true, applied: true };
+  if (cart.$app?.checkout_example?.reward_applied) return { eligible: true, applied: true };
   if (!(await returning(req, cart.account_id))) {
     throw new SwellError('The reward is for customers with an earlier order', { status: 403 });
   }

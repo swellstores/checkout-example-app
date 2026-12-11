@@ -26,7 +26,7 @@ type Settings = { title?: string; description?: string; guest_message?: string; 
 // What functions/reward.ts answers; null for a guest
 type Reward = { eligible: boolean; applied: boolean } | null;
 
-const REWARD = '/functions/checkout_app_example/reward';
+const REWARD = '/functions/checkout_example/reward';
 
 // The function's answer, or its message as the error
 async function answer(res: Response) {

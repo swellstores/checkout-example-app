@@ -1,6 +1,6 @@
 {
   "description": "Gift delivery: an example of Checkout V2 components and extensions",
-  "id": "checkout_app_example",
+  "id": "checkout_example",
   "name": "Checkout App Example",
   "type": "integration",
   "version": "1.0.0",

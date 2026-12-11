@@ -42,7 +42,7 @@ export default function GreetingCard(props: CheckoutComponentProps<unknown, Sett
   useEffect(() => {
     const query = new URLSearchParams({ currency, ...(product_tag && { tag: product_tag }) });
     // A 404 (no product with the tag) or a failure leaves the place empty
-    fetch(`/functions/checkout_app_example/greeting-card?${query}`)
+    fetch(`/functions/checkout_example/greeting-card?${query}`)
       .then((res) => (res.ok ? res.json() : null))
       .then(setProduct, () => setProduct(null));
   }, [fetch, product_tag, currency]);

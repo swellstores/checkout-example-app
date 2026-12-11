@@ -13,7 +13,7 @@ export default async function (req: SwellRequest) {
   // req.data holds only the changed fields; the rest of the cart is in $record
   const cart = { ...req.data.$record, ...req.data };
   // The app's own cart field, set by components/DeliverySlot.tsx; a change of it rates the cart again
-  const slot = cart.$app?.checkout_app_example?.delivery_slot;
+  const slot = cart.$app?.checkout_example?.delivery_slot;
   // settings/gift-delivery.json; its defaults stand in for values the merchant has not saved, as in components/lib/prices.ts
   const prices = (await req.swell.settings())['gift-delivery'] ?? {};
 

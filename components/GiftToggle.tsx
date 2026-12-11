@@ -41,7 +41,7 @@ export default function GiftToggle({ context, value, setValue, readonly, fetch, 
   useEffect(() => {
     if (!asks) return setAddon(false);
     setAddon(undefined);
-    fetch(`/functions/checkout_app_example/gift-addons?${new URLSearchParams({ tags })}`)
+    fetch(`/functions/checkout_example/gift-addons?${new URLSearchParams({ tags })}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then(
         ({ ids }: { ids: string[] }) => setAddon(ids.includes(product ?? '')),
