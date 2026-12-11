@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import type { CheckoutComponentProps } from '@swell/apps-sdk/components';
+import { giftDeliveryPrices } from './lib/prices';
 import { money } from './lib/ui';
 
 export const config = {
@@ -59,11 +60,10 @@ export default function DeliverySlot(props: CheckoutComponentProps<Fields, Setti
   );
   if (!scheduled) return null;
 
-  // settings/gift-delivery.json: public settings reach the component by group, without the ones set to 0
-  const prices = (settings['gift-delivery'] ?? {}) as { evening_surcharge?: number; free_delivery_threshold?: number };
-  const free = (context.cart.sub_total ?? 0) >= (prices.free_delivery_threshold ?? Infinity);
+  const { freeFrom, eveningSurcharge } = giftDeliveryPrices(settings);
+  const free = (context.cart.sub_total ?? 0) >= freeFrom;
   // Under the times, as a label as long as "Evening +$5.00" doesn't fit three segments on a phone
-  const surcharge = !free && prices.evening_surcharge && `Evening adds ${money(prices.evening_surcharge, context.cart.currency, locale)}.`;
+  const surcharge = !free && eveningSurcharge > 0 && `Evening adds ${money(eveningSurcharge, context.cart.currency, locale)}.`;
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>

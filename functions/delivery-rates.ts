@@ -14,7 +14,7 @@ export default async function (req: SwellRequest) {
   const cart = { ...req.data.$record, ...req.data };
   // The app's own cart field, set by components/DeliverySlot.tsx; a change of it rates the cart again
   const slot = cart.$app?.checkout_app_example?.delivery_slot;
-  // settings/gift-delivery.json; the defaults stand in for values the merchant has not saved
+  // settings/gift-delivery.json; its defaults stand in for values the merchant has not saved, as in components/lib/prices.ts
   const prices = (await req.swell.settings())['gift-delivery'] ?? {};
 
   const free = (cart.sub_total ?? 0) >= (prices.free_delivery_threshold ?? 50);

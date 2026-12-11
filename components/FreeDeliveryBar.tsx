@@ -1,4 +1,5 @@
 import type { CheckoutComponentProps } from '@swell/apps-sdk/components';
+import { giftDeliveryPrices } from './lib/prices';
 import { inSummary, money, Row, Tile, TruckIcon } from './lib/ui';
 
 export const config = {
@@ -46,9 +47,8 @@ const SCHEDULED = 'gift_scheduled';
 
 export default function FreeDeliveryBar({ context, settings, locale, config }: CheckoutComponentProps<unknown, Settings>) {
   const { title, message, unlocked_message, available_message, show_progress, hide_when_unlocked } = config.settings;
-  // settings/gift-delivery.json; functions/delivery-rates.ts compares the same sub_total with it
-  const threshold = (settings['gift-delivery'] as { free_delivery_threshold?: number } | undefined)
-    ?.free_delivery_threshold;
+  // functions/delivery-rates.ts compares the same sub_total with it; from 0 scheduled delivery is always free
+  const threshold = giftDeliveryPrices(settings).freeFrom;
   if (!threshold) return null;
 
   const { cart } = context;
