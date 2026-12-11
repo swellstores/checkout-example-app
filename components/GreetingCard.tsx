@@ -30,28 +30,22 @@ type Settings = { product_tag?: string; title?: string; description?: string; sh
 // What functions/greeting-card.ts answers
 type Product = { id: string; name: string; price: number; image: string | null };
 
-// The editor's preview has no component token, so it offers a sample
-const SAMPLE: Product = { id: 'sample', name: 'Greeting card', price: 3, image: null };
-
 export default function GreetingCard(props: CheckoutComponentProps<unknown, Settings>) {
   const { context, cart, fetch, readonly, locale } = props;
   const { product_tag, title, description, show_image } = props.config.settings;
   // undefined while the function answers, null when there is nothing to offer
-  const [product, setProduct] = useState<Product | null | undefined>(context.preview ? SAMPLE : undefined);
+  const [product, setProduct] = useState<Product | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // The demo cart doesn't change, so the preview keeps its "added" state here
-  const [previewAdded, setPreviewAdded] = useState(false);
   const { currency } = context.cart;
 
   useEffect(() => {
-    if (context.preview) return;
     const query = new URLSearchParams({ currency, ...(product_tag && { tag: product_tag }) });
     // A 404 (no product with the tag) or a failure leaves the place empty
     fetch(`/functions/checkout_app_example/greeting-card?${query}`)
       .then((res) => (res.ok ? res.json() : null))
       .then(setProduct, () => setProduct(null));
-  }, [fetch, context.preview, product_tag, currency]);
+  }, [fetch, product_tag, currency]);
 
   const summary = inSummary(context.target);
   const size = summary ? 'large' : 'small';
@@ -66,9 +60,8 @@ export default function GreetingCard(props: CheckoutComponentProps<unknown, Sett
   }
 
   const line = context.cart.items.find((item) => item.product_id === product.id);
-  const added = context.preview ? previewAdded : Boolean(line);
+  const added = Boolean(line);
   const toggle = () => {
-    if (context.preview) return setPreviewAdded(!added);
     setBusy(true);
     setError('');
     (line ? cart.removeItem(line.id) : cart.addItem({ product_id: product.id, quantity: 1 }))

@@ -40,16 +40,12 @@ export default function ReturningReward(props: CheckoutComponentProps<Fields, Se
   const { title, description, guest_message, hide_for_guests } = props.config.settings;
   // context.cart.account is the signed-in shopper's and a guest has none, so a guest needs no call
   const account = context.cart.account ? JSON.stringify(context.cart.account) : '';
-  // undefined while the function answers; the editor's preview has no component token, so a sample shopper with an
-  // earlier order
-  const [reward, setReward] = useState<Reward | undefined>(() =>
-    context.preview ? { eligible: true, applied: false } : account ? undefined : null,
-  );
+  // undefined while the function answers
+  const [reward, setReward] = useState<Reward | undefined>(account ? undefined : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (context.preview) return;
     if (!account) return setReward(null);
     setReward(undefined);
     fetch(REWARD)
@@ -57,11 +53,9 @@ export default function ReturningReward(props: CheckoutComponentProps<Fields, Se
       .then((res) => (res.status === 401 ? null : answer(res)))
       // A failure leaves the place empty
       .then(setReward, () => setReward({ eligible: false, applied: false }));
-  }, [fetch, context.preview, account]);
+  }, [fetch, account]);
 
   const apply = () => {
-    // The demo cart doesn't change, so the preview shows the applied state here
-    if (context.preview) return setReward({ eligible: true, applied: true });
     setBusy(true);
     setError('');
     // Once it settles the checkout reads the cart again, with the coupon and reward_applied

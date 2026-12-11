@@ -48,8 +48,7 @@ function nextDays(count: number, skipSundays?: boolean) {
 export default function DeliverySlot(props: CheckoutComponentProps<Fields, Settings>) {
   const { context, value, setValue, setValidity, readonly, locale, settings } = props;
   const { days_ahead, skip_sundays, hint } = props.config.settings;
-  // The editor's preview names its demo option by the carrier, so it shows the pickers there too
-  const scheduled = context.method?.id === 'gift_scheduled' || Boolean(context.preview);
+  const scheduled = context.method?.id === 'gift_scheduled';
 
   const days = nextDays(Math.min(30, Math.max(1, Math.floor(Number(days_ahead)) || 7)), skip_sundays);
   // A date saved on an earlier visit counts only while it is still offered

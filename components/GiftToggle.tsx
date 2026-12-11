@@ -35,8 +35,8 @@ export default function GiftToggle({ context, value, setValue, readonly, fetch, 
   const product = context.item?.product_id;
   // Whether the item is one of the add-ons: unknown until functions/gift-addons.ts answers, so no toggle flashes on one
   const [addon, setAddon] = useState<boolean | undefined>(undefined);
-  // The order page shows the mark only, and the editor's demo items are no add-ons
-  const asks = !context.order && !context.preview && Boolean(tags.trim());
+  // The order page shows the mark only
+  const asks = !context.order && Boolean(tags.trim());
 
   useEffect(() => {
     if (!asks) return setAddon(false);
@@ -50,9 +50,8 @@ export default function GiftToggle({ context, value, setValue, readonly, fetch, 
       );
   }, [fetch, asks, tags, product]);
 
-  // Inside an item, value and setValue are that item's own fields; the editor's demo order carries none, so its items
-  // show the mark as a sample
-  const gift = Boolean(value.gift) || Boolean(context.order && context.preview);
+  // Inside an item, value and setValue are that item's own fields
+  const gift = Boolean(value.gift);
   if (context.order) {
     return gift ? (
       <swell-badge variant="secondary" size="small">

@@ -16,16 +16,8 @@ export const config = {
 type Fields = { delivery_date?: string; delivery_slot?: string; gift_message?: string };
 type Settings = { title?: string; show_message?: boolean; note?: string };
 
-// The editor's demo order carries no app fields
-const sample = (): Fields => ({
-  delivery_date: new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10),
-  delivery_slot: 'evening',
-  gift_message: 'Happy birthday!',
-});
-
-export default function DeliverySummary({ context, value, locale, config }: CheckoutComponentProps<Fields, Settings>) {
+export default function DeliverySummary({ value: fields, locale, config }: CheckoutComponentProps<Fields, Settings>) {
   const { title, show_message, note } = config.settings;
-  const fields = context.preview ? sample() : value;
   const [year, month, day] = (fields.delivery_date ?? '').split('-').map(Number);
   // The calendar day the shopper picked, in their own time zone
   const date = new Date(year, month - 1, day);
