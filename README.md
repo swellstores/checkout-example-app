@@ -23,9 +23,9 @@ swell app push
 
 ## Usage
 
-1. In the dashboard, open **Storefronts > Checkout** and choose **Customize the checkout**.
+1. In the dashboard, open **Online Store > Checkout** and choose **Customize**.
 2. In the editor's **Apps** tab, place the app's components with **Add component**, set each one's settings, and choose **Publish**.
-3. In **Apps > Checkout App Example > Settings**, set the delivery prices, the greeting card's product tag and the reward coupon code.
+3. In **Manage apps**, open **Checkout App Example** and its **Settings** tab, and set the delivery prices, the greeting card's product tag and the reward coupon code.
 
 The greeting card offer needs an active product tagged `greeting-card`, and the reward needs a coupon in the store. After a change to the code, check and push it again:
 
